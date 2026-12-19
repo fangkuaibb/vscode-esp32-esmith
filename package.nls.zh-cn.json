@@ -3,6 +3,7 @@
   "esmith.initProject.title": "ESmith: 初始化当前文件夹为 ESP-IDF 工程",
   "esmith.newProject.title": "ESmith: 新建工程（选择父目录）",
   "esmith.closedLoop.title": "ESmith: 一键闭环（编译 → 烧录 → 验证）",
+  "esmith.mergeBin.title": "ESmith: 合并完整固件（merge-bin）",
   "esmith.stop.title": "ESmith: 停止当前任务",
   "esmith.showMenu.title": "ESmith: 菜单",
   "esmith.showOutput.title": "ESmith: 显示输出",

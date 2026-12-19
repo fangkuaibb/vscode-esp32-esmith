@@ -296,6 +296,37 @@ function createServer(runtime: EsmithRuntime): McpServer {
     async ({ mode }) => invoke(() => runtime.runUnitTest(mode ?? 'build-flash'))
   );
 
+  register(
+    'esmith_merge_bin',
+    {
+      title: 'ESmith 合并完整固件',
+      description:
+        '按 build 目录 flasher_args.json 的偏移，把 bootloader、分区表、app 等分段合并成单个固件（等价 idf.py merge-bin）。需要先编译；输出可直接整片烧录或用于量产。',
+      inputSchema: {
+        output_path: z
+          .string()
+          .optional()
+          .describe('输出路径，相对工程根目录或绝对路径；默认 build/merged-binary.bin'),
+        pad_to_flash_size: z
+          .boolean()
+          .optional()
+          .describe('是否用 0xFF 补齐到 sdkconfig 中的 Flash 大小，默认 false'),
+        pad_to_size: z
+          .string()
+          .optional()
+          .describe('显式补齐大小，例如 4MB 或 0x400000；优先于 pad_to_flash_size'),
+      },
+    },
+    async ({ output_path, pad_to_flash_size, pad_to_size }) =>
+      invoke(() =>
+        runtime.mergeBin({
+          outputPath: output_path,
+          padToFlashSize: pad_to_flash_size,
+          padToSize: pad_to_size,
+        })
+      )
+  );
+
   // ── 调试与崩溃定位（gdbtarget DAP） ─────────────────────────────
 
   register(

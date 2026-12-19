@@ -3,6 +3,7 @@
   "esmith.initProject.title": "ESmith: Initialize Current Folder as ESP-IDF Project",
   "esmith.newProject.title": "ESmith: New Project (Choose Parent Folder)",
   "esmith.closedLoop.title": "ESmith: Closed Loop (Build → Flash → Verify)",
+  "esmith.mergeBin.title": "ESmith: Merge Full Firmware (merge-bin)",
   "esmith.stop.title": "ESmith: Stop Current Task",
   "esmith.showMenu.title": "ESmith: Menu",
   "esmith.showOutput.title": "ESmith: Show Output",

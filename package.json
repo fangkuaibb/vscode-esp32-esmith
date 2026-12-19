@@ -30,6 +30,7 @@
     "onStartupFinished",
     "workspaceContains:**/CMakeLists.txt",
     "onCommand:esmith.closedLoop",
+    "onCommand:esmith.mergeBin",
     "onCommand:esmith.doctor",
     "onCommand:esmith.initProject",
     "onCommand:esmith.newProject",
@@ -58,6 +59,11 @@
       {
         "command": "esmith.closedLoop",
         "title": "%esmith.closedLoop.title%",
+        "category": "ESmith"
+      },
+      {
+        "command": "esmith.mergeBin",
+        "title": "%esmith.mergeBin.title%",
         "category": "ESmith"
       },
       {

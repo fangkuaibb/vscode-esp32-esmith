@@ -357,6 +357,62 @@ export function registerCommands(
       }
     }),
 
+    register('esmith.mergeBin', async () => {
+      if (!runtime.getProjectRoot()) {
+        void vscode.window.showErrorMessage('当前没有打开工作区。');
+        return;
+      }
+      const padPick = await vscode.window.showQuickPick<
+        { label: string; description: string; value: boolean }
+      >(
+        [
+          {
+            label: '补齐到 Flash 大小（推荐）',
+            description: '按 sdkconfig 的 Flash 大小用 0xFF 补齐，可直接整片写入',
+            value: true,
+          },
+          {
+            label: '仅合并分区内容',
+            description: '到最后一个分段的结束位置为止，文件更小',
+            value: false,
+          },
+        ],
+        { title: '合并完整固件', placeHolder: '选择输出大小' }
+      );
+      if (!padPick) {
+        return;
+      }
+      try {
+        const result = await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: 'ESmith 合并完整固件',
+            cancellable: false,
+          },
+          () => runtime.mergeBin({ padToFlashSize: padPick.value })
+        );
+        if (!result.success) {
+          await showFailure(result.message, runtime);
+          return;
+        }
+        const action = await vscode.window.showInformationMessage(
+          result.message,
+          '打开所在文件夹',
+          '显示输出'
+        );
+        if (action === '打开所在文件夹' && result.outputPath) {
+          await vscode.commands.executeCommand(
+            'revealFileInOS',
+            vscode.Uri.file(result.outputPath)
+          );
+        } else if (action === '显示输出') {
+          runtime.output.show();
+        }
+      } catch (error) {
+        await showFailure(`合并完整固件失败：${errorMessage(error)}`, runtime);
+      }
+    }),
+
     register('esmith.stop', async () => {
       runtime.stop();
       void vscode.window.showInformationMessage('已请求停止当前任务。');
@@ -768,6 +824,7 @@ export function registerCommands(
       const picked = await vscode.window.showQuickPick(
         [
           { label: '$(run-all) 一键闭环', command: 'esmith.closedLoop' },
+          { label: '$(package) 合并完整固件（merge-bin）', command: 'esmith.mergeBin' },
           { label: '$(checklist) 集成体检', command: 'esmith.doctor' },
           { label: '$(new-folder) 初始化当前文件夹', command: 'esmith.initProject' },
           { label: '$(folder-opened) 新建工程（选择父目录）', command: 'esmith.newProject' },

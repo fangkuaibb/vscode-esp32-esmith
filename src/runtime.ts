@@ -5,6 +5,7 @@ import { clearIdfInfoCache, resolveIdfInfo } from './env/idfLocator';
 import { IdfInfo } from './env/idfInfo';
 import { DoctorCheck, runDoctor } from './env/doctor';
 import { EspIdfBridge } from './core/espIdfBridge';
+import { mergeFirmware } from './core/mergeBin';
 import { ClosedLoopOptions, ClosedLoopPipeline, ClosedLoopResult, PipelineConfig } from './core/pipeline';
 import { detectProjectName, detectTarget, isEspIdfProject } from './core/project';
 import {
@@ -28,6 +29,7 @@ import {
   BuildResult,
   EsmithRuntime,
   FlashResult,
+  MergeBinResult,
   MonitorState,
   ProjectInfo,
   SerialLinesResult,
@@ -398,6 +400,34 @@ export class EsmithRuntimeImpl implements EsmithRuntime, vscode.Disposable {
       this.output.appendLine(
         `[flash] ${result.success ? '命令完成' : '失败'}（${result.durationMs}ms）`
       );
+      return result;
+    } finally {
+      this.endOperation(controller);
+      this.stateEmitter.fire();
+    }
+  }
+
+  async mergeBin(
+    options: {
+      outputPath?: string;
+      padToSize?: number | string;
+      padToFlashSize?: boolean;
+    } = {}
+  ): Promise<MergeBinResult> {
+    const projectRoot = this.requireIdfProject();
+    const controller = this.beginOperation('merge-bin');
+    try {
+      const result = mergeFirmware({
+        projectRoot,
+        buildDir: this.getConfig().buildDir,
+        outputPath: options.outputPath,
+        padToSize: options.padToSize,
+        padToFlashSize: options.padToFlashSize,
+      });
+      this.output.appendLine(`[merge-bin] ${result.message}`);
+      for (const line of result.outputTail) {
+        this.output.appendLine(`[merge-bin] ${line}`);
+      }
       return result;
     } finally {
       this.endOperation(controller);

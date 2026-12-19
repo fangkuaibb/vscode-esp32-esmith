@@ -1,3 +1,4 @@
+import { MergeFirmwareResult } from '../core/mergeBin';
 import { ClosedLoopOptions, ClosedLoopResult } from '../core/pipeline';
 import { InitProjectResult, ProjectTemplate } from '../core/projectInitializer';
 import { PortInfo } from '../core/serialService';
@@ -32,6 +33,8 @@ export interface FlashResult {
   outputTail: string[];
   message: string;
 }
+
+export type MergeBinResult = MergeFirmwareResult;
 
 export interface UnitTestResult {
   success: boolean;
@@ -102,6 +105,11 @@ export interface EsmithRuntime {
   listPorts(): Promise<PortInfo[]>;
   build(options: { clean?: boolean; timeoutMs?: number }): Promise<BuildResult>;
   flash(options: { port?: string; baud?: number }): Promise<FlashResult>;
+  mergeBin(options: {
+    outputPath?: string;
+    padToSize?: number | string;
+    padToFlashSize?: boolean;
+  }): Promise<MergeBinResult>;
   closedLoop(options: ClosedLoopOptions): Promise<ClosedLoopResult>;
   monitorStart(port?: string, baud?: number): Promise<MonitorState>;
   monitorStop(): Promise<void>;

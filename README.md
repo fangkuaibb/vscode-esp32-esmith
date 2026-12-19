@@ -14,7 +14,7 @@ ESmith 不重复造工具链。构建、烧录、目标切换、menuconfig、单
 
 - **结果可验证**：不是“命令返回 0 就算成功”，而是结合官方 Task 退出码、官方日志、`Flashed Successfully` 标记与串口启动日志综合判定。
 - **失败可恢复**：flash / verify 有独立重试预算，验证失败可回到烧录锚点；只匹配失败时不会白白重烧。
-- **对 Agent 友好**：36 个 MCP 工具，覆盖工程信息、构建烧录、串口、调试、经验记录。
+- **对 Agent 友好**：37 个 MCP 工具，覆盖工程信息、构建烧录、串口、调试、经验记录。
 - **多项目隔离**：MCP 实例按工程登记，stdio 启动器按工作区匹配，多窗口互不串台。
 - **与官方扩展共存**：复用官方已启动的 OpenOCD，不抢端口、不重复启动 GDB。
 
@@ -47,7 +47,7 @@ ESmith 不重复造工具链。构建、烧录、目标切换、menuconfig、单
 | 崩溃定位 | **结构化 signature** | 手工 grep |
 | 断点 / 单步 / 内存 | **原生封装** | 自己拼 OpenOCD + GDB |
 | 跨会话经验 | **经验库** | 无 |
-| 长尾命令（size / merge-bin / ota / dfu） | 仅子集 | **全覆盖** |
+| 长尾命令（size / ota / dfu） | 仅子集 | **全覆盖** |
 | 日志透明度 | 摘要 + 黑盒 | **全量可见** |
 
 取舍很清楚：用常驻工具开销换更少的往返和更低的副作用风险。长尾命令或需要看全量原始日志时，直接调 `idf.py` 更划算。
@@ -60,6 +60,7 @@ ESmith 不重复造工具链。构建、烧录、目标切换、menuconfig、单
 - 失败恢复：flash / verify 独立重试预算、失败回退重烧、guard limit、锚点记录
 - 构建诊断：从官方 Task 输出解析 GCC / CMake / Ninja 错误并去重，附带真实退出码
 - 构建目录自检：识别 `build.ninja` 被追加 JSON 的损坏状态，快速失败并提示 clean 重建
+- 合并完整固件：按 `flasher_args.json` 的偏移合并 bootloader / 分区表 / app，可选按 Flash 大小补齐，等价 `idf.py merge-bin`
 - UART / JTAG / DFU：尊重 `idf.flashType`；JTAG 复用官方 OpenOCD
 
 ### 串口与验证
@@ -147,6 +148,7 @@ code --install-extension esmith-0.1.1.vsix --force
 | `ESmith: 初始化当前文件夹为 ESP-IDF 工程` | 初始化为 IDF 工程并接入 AI |
 | `ESmith: 新建工程（选择父目录）` | Blank / Blink 模板 |
 | `ESmith: 一键闭环（编译 → 烧录 → 验证）` | 完整闭环 |
+| `ESmith: 合并完整固件（merge-bin）` | 把 bootloader / 分区表 / app 合并为单个固件 |
 | `ESmith: 停止当前任务` | 终止构建 / 烧录 / 采样 |
 | `ESmith: 查看实时串口输出` | 打开串口监视与镜像面板 |
 | `ESmith: 接入 AI（MCP + Agent 规则）` | 写 MCP 配置并生成 Agent 规则 |
@@ -167,6 +169,7 @@ code --install-extension esmith-0.1.1.vsix --force
 | `esmith_set_target` | 切换目标芯片 |
 | `esmith_build` / `esmith_flash` | 单独构建 / 烧录（支持 `clean`） |
 | `esmith_closed_loop` | 一键闭环 |
+| `esmith_merge_bin` | 合并 bootloader / 分区表 / app 为单个固件（`pad_to_size` 可选） |
 | `esmith_unit_test` | 官方 Unity 单元测试应用 |
 | `esmith_stop` | 停止当前任务 |
 
